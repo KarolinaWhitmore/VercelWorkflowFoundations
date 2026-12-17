@@ -7,7 +7,13 @@ type StoredOrder = {
   updatedAt: string;
 };
 
-const store = new Map<string, StoredOrder>();
+const globalForOrders = globalThis as typeof globalThis & {
+  __ordersStore?: Map<string, StoredOrder>;
+};
+
+const store =
+  globalForOrders.__ordersStore ??
+  (globalForOrders.__ordersStore = new Map<string, StoredOrder>());
 
 export function recordOrder(order: Order, runId: string): void {
   store.set(order.id, {
