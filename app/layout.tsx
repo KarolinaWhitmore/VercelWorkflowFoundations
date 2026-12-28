@@ -1,11 +1,25 @@
 import "./globals.css";
 import type { Metadata } from "next";
-import Link from "next/link";
+import { SiteHeader } from "@/components/site-header";
 
 export const metadata: Metadata = {
-  title: "Sal's Pizza",
-  description: "Order a pizza. Watch a workflow.",
+  title: "Sal's Pizza · Workflows",
+  description: "Order a pizza. Watch a durable Vercel Workflow.",
 };
+
+const themeInitScript = `
+  try {
+    var stored = localStorage.getItem('theme');
+    if (stored === 'light') {
+      document.documentElement.classList.remove('dark');
+    } else if (stored === 'system') {
+      var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.classList.toggle('dark', prefersDark);
+    } else {
+      document.documentElement.classList.add('dark');
+    }
+  } catch (e) {}
+`;
 
 export default function RootLayout({
   children,
@@ -13,28 +27,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
-      <body className="min-h-screen">
-        <header className="border-b border-stone-300 bg-white">
-          <nav className="mx-auto flex max-w-3xl items-center justify-between px-6 py-4">
-            <Link
-              href="/"
-              className="text-lg font-bold tracking-tight"
-              style={{ color: "var(--pizza-red)" }}
-            >
-              Sal&apos;s Pizza
-            </Link>
-            <div className="flex gap-4 text-sm text-stone-600">
-              <Link href="/kitchen" className="hover:text-stone-900">
-                Kitchen
-              </Link>
-              <Link href="/driver" className="hover:text-stone-900">
-                Driver
-              </Link>
-            </div>
-          </nav>
-        </header>
-        <main className="mx-auto max-w-3xl px-6 py-10">{children}</main>
+    <html lang="en" className="dark" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
+      <body className="min-h-screen bg-background text-foreground">
+        <SiteHeader />
+        <main className="mx-auto max-w-3xl px-6 py-10 sm:py-12">{children}</main>
       </body>
     </html>
   );

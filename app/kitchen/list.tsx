@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { Order } from "@/lib/pizza";
+import { OrderActionCard } from "@/components/order-action-card";
 
 type Item = { order: Order; runId: string; updatedAt: string };
 
@@ -27,33 +28,25 @@ export function KitchenList({ orders }: { orders: Item[] }) {
   }
 
   if (orders.length === 0) {
-    return null;
+    return (
+      <div className="rounded-xl border border-dashed border-border/80 bg-muted/30 p-8 text-center text-sm text-muted-foreground dark:border-white/15 dark:bg-white/[0.01]">
+        Waiting for new orders from the workflow queue.
+      </div>
+    );
   }
 
   return (
-    <ul className="mt-8 grid gap-3">
-      {orders.map(({ order }) => (
-        <li
+    <ul className="grid gap-3">
+      {orders.map(({ order, runId }) => (
+        <OrderActionCard
           key={order.id}
-          className="flex items-center justify-between rounded-lg border border-stone-300 bg-white p-4"
-        >
-          <div>
-            <p className="font-semibold">
-              {order.size} {order.pizza}
-            </p>
-            <p className="text-sm text-stone-500">
-              {order.customerName} · {order.crust} crust
-            </p>
-          </div>
-          <button
-            onClick={() => markReady(order.id)}
-            disabled={busyId === order.id}
-            className="rounded-md px-4 py-2 text-white font-semibold disabled:opacity-60"
-            style={{ background: "var(--pizza-red)" }}
-          >
-            {busyId === order.id ? "Sending..." : "Mark ready"}
-          </button>
-        </li>
+          order={order}
+          runId={runId}
+          subtitle={`${order.customerName} · ${order.crust} crust`}
+          busy={busyId === order.id}
+          actionLabel="Mark ready"
+          onAction={() => markReady(order.id)}
+        />
       ))}
     </ul>
   );

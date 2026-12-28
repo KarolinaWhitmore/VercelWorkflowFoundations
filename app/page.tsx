@@ -3,6 +3,11 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { MENU, type PizzaName, type Size, type Crust } from "@/lib/pizza";
+import {
+  inputCls,
+  primaryButtonCls,
+  SelectControl,
+} from "@/components/form-controls";
 
 export default function OrderPage() {
   const router = useRouter();
@@ -42,13 +47,17 @@ export default function OrderPage() {
   }
 
   return (
-    <div>
-      <h1 className="text-3xl font-bold">Order a pizza</h1>
-      <p className="mt-2 text-stone-600">
-        Marge Pepperoni and Sal Mozzarella both recommend the Carbonara.
-      </p>
+    <div className="space-y-8">
+      <header>
+        <h1 className="text-3xl font-semibold tracking-tight text-foreground dark:text-white">
+          Order a pizza
+        </h1>
+      </header>
 
-      <form onSubmit={onSubmit} className="mt-8 grid gap-5">
+      <form
+        onSubmit={onSubmit}
+        className="grid gap-5 rounded-xl border border-border bg-card p-6 shadow-sm dark:border-white/15 dark:bg-white/[0.02]"
+      >
         <Field label="Your name">
           <input
             name="customerName"
@@ -69,28 +78,28 @@ export default function OrderPage() {
         </Field>
 
         <Field label="Pizza">
-          <select name="pizza" required defaultValue="Sal's Special" className={inputCls}>
+          <SelectControl name="pizza" required defaultValue="Sal's Special">
             {MENU.map((p) => (
               <option key={p.name} value={p.name}>
                 {p.name} (${p.price})
               </option>
             ))}
-          </select>
+          </SelectControl>
         </Field>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Size">
-            <select name="size" defaultValue="large" className={inputCls}>
+            <SelectControl name="size" defaultValue="large">
               <option value="small">Small</option>
               <option value="medium">Medium</option>
               <option value="large">Large</option>
-            </select>
+            </SelectControl>
           </Field>
           <Field label="Crust">
-            <select name="crust" defaultValue="thin" className={inputCls}>
+            <SelectControl name="crust" defaultValue="thin">
               <option value="thin">Thin</option>
               <option value="thick">Thick</option>
-            </select>
+            </SelectControl>
           </Field>
         </div>
 
@@ -103,28 +112,30 @@ export default function OrderPage() {
           />
         </Field>
 
-        <Field label="Card last 4 (use 0000 to simulate decline)">
+        <Field
+          label="Card last 4"
+          hint="Use 0000 to simulate a declined card (FatalError)"
+        >
           <input
             name="cardLast4"
             required
             defaultValue="4242"
             maxLength={4}
             pattern="[0-9]{4}"
-            className={inputCls}
+            className={`${inputCls} font-mono`}
           />
         </Field>
 
         {error && (
-          <p className="text-sm" style={{ color: "var(--pizza-red)" }}>
+          <div className="rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-600 dark:text-red-400">
             {error}
-          </p>
+          </div>
         )}
 
         <button
           type="submit"
           disabled={submitting}
-          className="rounded-md px-5 py-3 text-white font-semibold disabled:opacity-60"
-          style={{ background: "var(--pizza-red)" }}
+          className={`${primaryButtonCls} mt-1 w-full`}
         >
           {submitting ? "Placing order..." : "Place order"}
         </button>
@@ -135,18 +146,24 @@ export default function OrderPage() {
 
 function Field({
   label,
+  hint,
   children,
 }: {
   label: string;
+  hint?: string;
   children: React.ReactNode;
 }) {
   return (
-    <label className="grid gap-1.5 text-sm font-medium">
-      <span>{label}</span>
+    <label className="grid gap-1.5 text-sm font-medium text-foreground dark:text-white/90">
+      <div className="flex items-baseline justify-between gap-2">
+        <span>{label}</span>
+        {hint && (
+          <span className="font-mono text-[11px] font-normal text-muted-foreground">
+            {hint}
+          </span>
+        )}
+      </div>
       {children}
     </label>
   );
 }
-
-const inputCls =
-  "rounded-md border border-stone-300 bg-white px-3 py-2 text-base font-normal focus:outline-none focus:ring-2 focus:ring-red-500";

@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { Order } from "@/lib/pizza";
+import { OrderActionCard } from "@/components/order-action-card";
 
 type Item = { order: Order; runId: string; updatedAt: string };
 
@@ -41,34 +42,32 @@ export function DriverList({
   }
 
   return (
-    <section className="mt-8">
-      <h2 className="font-semibold text-lg">{title}</h2>
+    <section className="space-y-3">
+      <div className="flex items-center justify-between">
+        <h2 className="text-sm font-semibold tracking-tight text-foreground dark:text-white">
+          {title}
+        </h2>
+        <span className="font-mono text-xs text-muted-foreground">
+          {orders.length}
+        </span>
+      </div>
+
       {orders.length === 0 ? (
-        <p className="mt-2 text-sm text-stone-500">{empty}</p>
+        <div className="rounded-xl border border-dashed border-border/80 bg-muted/30 px-4 py-6 text-center text-sm text-muted-foreground dark:border-white/15 dark:bg-white/[0.01]">
+          {empty}
+        </div>
       ) : (
-        <ul className="mt-3 grid gap-3">
-          {orders.map(({ order }) => (
-            <li
+        <ul className="grid gap-3">
+          {orders.map(({ order, runId }) => (
+            <OrderActionCard
               key={`${action}-${order.id}`}
-              className="flex items-center justify-between rounded-lg border border-stone-300 bg-white p-4"
-            >
-              <div>
-                <p className="font-semibold">
-                  {order.size} {order.pizza}
-                </p>
-                <p className="text-sm text-stone-500">
-                  {order.customerName} · {order.address}
-                </p>
-              </div>
-              <button
-                onClick={() => trigger(order.id)}
-                disabled={busyId === order.id}
-                className="rounded-md px-4 py-2 text-white font-semibold disabled:opacity-60"
-                style={{ background: "var(--pizza-red)" }}
-              >
-                {busyId === order.id ? "Sending..." : actionLabel}
-              </button>
-            </li>
+              order={order}
+              runId={runId}
+              subtitle={`${order.customerName} · ${order.address}`}
+              busy={busyId === order.id}
+              actionLabel={actionLabel}
+              onAction={() => trigger(order.id)}
+            />
           ))}
         </ul>
       )}
